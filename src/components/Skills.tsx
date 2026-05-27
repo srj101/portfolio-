@@ -1,17 +1,24 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { WavyBackground } from "@/components/ui/wavy-background";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SkillBadge = ({
   name,
   color,
+  className = "",
 }: {
   name: string;
   color: string;
+  className?: string;
 }) => (
   <span
-    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-transform hover:scale-110"
+    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-transform hover:scale-110 ${className}`}
     style={{
       background: `${color}15`,
       color: color,
@@ -161,36 +168,73 @@ const categories = [
   },
 ];
 
-// Scrolling row of badges
-const ScrollRow = ({
-  skills,
-  direction,
-  speed,
-}: {
-  skills: { name: string; color: string }[];
-  direction: "left" | "right";
-  speed: string;
-}) => {
-  const duplicated = [...skills, ...skills];
-  return (
-    <div className="flex overflow-hidden py-1.5">
-      <div
-        className={`flex gap-2 ${
-          direction === "right" ? "animate-scroll-right" : "animate-scroll-left"
-        }`}
-        style={{ animationDuration: speed }}
-      >
-        {duplicated.map((skill, idx) => (
-          <SkillBadge key={idx} name={skill.name} color={skill.color} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export default function Skills() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!sectionRef.current || !scrollContainerRef.current) return;
+
+      // GSAP-driven infinite horizontal marquee for skill rows
+      const rows = gsap.utils.toArray<HTMLElement>(".skill-scroll-row");
+      rows.forEach((row) => {
+        const inner = row.querySelector(".skill-scroll-inner") as HTMLElement;
+        if (!inner) return;
+
+        const direction = row.dataset.direction || "left";
+        const speed = parseFloat(row.dataset.speed || "30");
+
+        // Clone content for seamless loop
+        const children = Array.from(inner.children);
+        children.forEach((child) => {
+          inner.appendChild(child.cloneNode(true));
+        });
+
+        const totalWidth = inner.scrollWidth / 2;
+        const startX = direction === "left" ? 0 : -totalWidth;
+        const endX = direction === "left" ? -totalWidth : 0;
+
+        gsap.set(inner, { x: startX });
+
+        gsap.to(inner, {
+          x: endX,
+          duration: speed,
+          ease: "none",
+          repeat: -1,
+        });
+
+        // Pause on hover
+        row.addEventListener("mouseenter", () => {
+          gsap.to(inner, { timeScale: 0, duration: 0.5 });
+        });
+        row.addEventListener("mouseleave", () => {
+          gsap.to(inner, { timeScale: 1, duration: 0.5 });
+        });
+      });
+
+      // Category cards stagger with rotation
+      const cards = sectionRef.current!.querySelectorAll(".skill-category-card");
+      gsap.set(cards, { opacity: 0, y: 50, rotateY: -8 });
+      gsap.to(cards, {
+        opacity: 1,
+        y: 0,
+        rotateY: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 70%",
+          toggleActions: "play none none none",
+        },
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section id="skills" className="relative w-full py-20">
+    <section ref={sectionRef} id="skills" className="relative w-full py-20">
       <WavyBackground
         className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
         colors={["#0ea5e9", "#7c3aed", "#ec4899", "#06b6d4"]}
@@ -199,7 +243,7 @@ export default function Skills() {
           <p className="text-xs font-medium uppercase tracking-widest text-blue-400 sm:text-sm">
             Tech Stack
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Skills &amp; Technologies
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-neutral-400">
@@ -208,21 +252,22 @@ export default function Skills() {
         </div>
 
         {/* Category grid */}
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 scroll-stagger">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category, index) => (
             <div
               key={index}
-              className="group rounded-xl border border-neutral-800 bg-neutral-950/80 p-5 backdrop-blur-sm transition-all hover:border-neutral-700"
+              className="skill-category-card group rounded-xl border border-neutral-800 bg-neutral-950/80 p-5 backdrop-blur-sm transition-all hover:border-neutral-700 hover:-translate-y-1"
               style={
                 {
                   "--cat-color": category.color,
+                  perspective: "800px",
                 } as React.CSSProperties
               }
             >
               {/* Category header */}
               <div className="mb-4 flex items-center gap-3">
                 <div
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
                   style={{
                     background: `${category.color}20`,
                     color: category.color,
@@ -255,23 +300,26 @@ export default function Skills() {
           ))}
         </div>
 
-        {/* Scrolling rows below */}
-        <div className="mt-12 space-y-2 scroll-fade-up">
-          <ScrollRow
-            skills={categories[0].skills}
-            direction="right"
-            speed="25s"
-          />
-          <ScrollRow
-            skills={categories[1].skills}
-            direction="left"
-            speed="30s"
-          />
-          <ScrollRow
-            skills={categories[4].skills}
-            direction="right"
-            speed="28s"
-          />
+        {/* GSAP-driven scrolling rows */}
+        <div ref={scrollContainerRef} className="mt-12 space-y-2 scroll-fade-up">
+          {[
+            { cat: 0, dir: "left", speed: "25" },
+            { cat: 1, dir: "right", speed: "30" },
+            { cat: 4, dir: "left", speed: "28" },
+          ].map((row, i) => (
+            <div
+              key={i}
+              className="skill-scroll-row flex overflow-hidden py-1.5"
+              data-direction={row.dir}
+              data-speed={row.speed}
+            >
+              <div className="skill-scroll-inner flex gap-2">
+                {categories[row.cat].skills.map((skill, idx) => (
+                  <SkillBadge key={idx} name={skill.name} color={skill.color} />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </WavyBackground>
     </section>

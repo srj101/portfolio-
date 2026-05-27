@@ -1,6 +1,10 @@
 "use client";
-import React from "react";
+import React, { useCallback } from "react";
 import { cn } from "@/lib/utils";
+import gsap from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
+gsap.registerPlugin(ScrollToPlugin);
 
 export const FloatingNav = ({
   navItems,
@@ -13,6 +17,22 @@ export const FloatingNav = ({
   }[];
   className?: string;
 }) => {
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, link: string) => {
+      if (!link.startsWith("#")) return;
+      e.preventDefault();
+      const target = document.querySelector(link);
+      if (!target) return;
+
+      gsap.to(window, {
+        scrollTo: { y: target, offsetY: 80 },
+        duration: 1,
+        ease: "power3.inOut",
+      });
+    },
+    []
+  );
+
   return (
     <div
       className={cn(
@@ -25,6 +45,7 @@ export const FloatingNav = ({
           <a
             key={`link-${idx}`}
             href={navItem.link}
+            onClick={(e) => handleClick(e, navItem.link)}
             className="relative flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <span className="block sm:hidden">{navItem.icon}</span>

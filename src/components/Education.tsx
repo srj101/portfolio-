@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -56,89 +57,55 @@ const education = [
 ];
 
 export default function Education() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      // Animate each education card
-      const cards = section.querySelectorAll(".edu-card");
-      cards.forEach((card, index) => {
-        // Card entrance
-        gsap.fromTo(
-          card,
-          {
-            opacity: 0,
-            y: 80,
-            rotateX: 15,
-            scale: 0.95,
+      const cards = sectionRef.current.querySelectorAll(".edu-card");
+      cards.forEach((card) => {
+        // Card entrance with 3D perspective
+        gsap.set(card, { opacity: 0, y: 80, rotateX: 15, scale: 0.95 });
+        gsap.to(card, {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          scale: 1,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 85%",
+            toggleActions: "play none none none",
           },
-          {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            scale: 1,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-
-        // GPA counter animation
-        const gpaEl = card.querySelector(".gpa-value");
-        if (gpaEl) {
-          const target = parseFloat(gpaEl.textContent?.replace(/[^0-9.]/g, "") || "0");
-          gsap.fromTo(
-            gpaEl,
-            { innerText: "0.00" },
-            {
-              innerText: target.toFixed(2),
-              duration: 1.5,
-              ease: "power2.out",
-              snap: { innerText: 0.01 },
-              scrollTrigger: {
-                trigger: card,
-                start: "top 85%",
-                toggleActions: "play none none none",
-              },
-            }
-          );
-        }
+        });
 
         // Achievement bullets stagger
         const bullets = card.querySelectorAll(".edu-bullet");
-        gsap.fromTo(
-          bullets,
-          { opacity: 0, x: -20, scale: 0.8 },
-          {
-            opacity: 1,
-            x: 0,
-            scale: 1,
-            duration: 0.5,
-            stagger: 0.1,
-            ease: "back.out(1.5)",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 80%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+        gsap.set(bullets, { opacity: 0, x: -20, scale: 0.8 });
+        gsap.to(bullets, {
+          opacity: 1,
+          x: 0,
+          scale: 1,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "back.out(1.5)",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        });
       });
 
-      // Floating decoration elements
+      // Floating decoration parallax
       gsap.to(".edu-float-1", {
         y: -50,
         rotation: 15,
         ease: "none",
         scrollTrigger: {
-          trigger: section,
+          trigger: sectionRef.current,
           start: "top bottom",
           end: "bottom top",
           scrub: 1,
@@ -150,21 +117,20 @@ export default function Education() {
         rotation: -10,
         ease: "none",
         scrollTrigger: {
-          trigger: section,
+          trigger: sectionRef.current,
           start: "top bottom",
           end: "bottom top",
           scrub: 1.5,
         },
       });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      id="education"
       ref={sectionRef}
+      id="education"
       className="relative w-full overflow-hidden py-20"
     >
       {/* Floating decorations */}
@@ -179,7 +145,7 @@ export default function Education() {
               Academic Excellence
             </span>
           </div>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Education
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-neutral-400">
@@ -202,7 +168,7 @@ export default function Education() {
                 }}
               />
 
-              <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950/80 p-6 backdrop-blur-sm transition-all duration-500 hover:border-neutral-700 hover:shadow-2xl"
+              <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950/80 p-6 backdrop-blur-sm transition-all duration-500 hover:border-neutral-700 hover:shadow-2xl hover:-translate-y-1"
                 style={{
                   boxShadow: `0 0 0 0 ${edu.color}00`,
                 }}
@@ -226,7 +192,7 @@ export default function Education() {
                     <div className="flex items-start gap-4">
                       {/* Icon */}
                       <div
-                        className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
+                        className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
                         style={{
                           background: `${edu.color}15`,
                           color: edu.color,
