@@ -1,7 +1,9 @@
 "use client";
 
-import React from "react";
-import { GlowingStarsBackgroundCard } from "@/components/ui/glowing-stars";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   IconTrophy,
   IconCode,
@@ -10,6 +12,8 @@ import {
   IconMedal,
   IconUsers,
 } from "@tabler/icons-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const achievements = [
   {
@@ -57,14 +61,43 @@ const achievements = [
 ];
 
 export default function Achievements() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
+
+      // Cards pop in from center outward
+      const cards = sectionRef.current.querySelectorAll(".achievement-card");
+      gsap.set(cards, { opacity: 0, scale: 0.8, y: 30 });
+      gsap.to(cards, {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: {
+          amount: 0.5,
+          from: "center",
+        },
+        ease: "back.out(1.5)",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 75%",
+          toggleActions: "play none none none",
+        },
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section id="achievements" className="relative w-full py-20">
+    <section ref={sectionRef} id="achievements" className="relative w-full py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center scroll-fade-up">
           <p className="text-xs font-medium uppercase tracking-widest text-blue-400 sm:text-sm">
             Milestones
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Achievements
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-neutral-400">
@@ -72,11 +105,11 @@ export default function Achievements() {
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 scroll-stagger">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {achievements.map((item, index) => (
             <div
               key={index}
-              className="group relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 p-6 transition-all hover:border-neutral-700 hover:shadow-lg"
+              className="achievement-card group relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 p-6 transition-all hover:border-neutral-700 hover:shadow-lg hover:-translate-y-1"
               style={
                 {
                   "--glow": item.color,
@@ -91,7 +124,7 @@ export default function Achievements() {
 
               <div className="relative z-10">
                 <div
-                  className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl"
+                  className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
                   style={{ background: `${item.color}15` }}
                 >
                   {item.icon}
@@ -111,7 +144,7 @@ export default function Achievements() {
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300"
                   >
-                    View Profile →
+                    View Profile
                   </a>
                 )}
               </div>

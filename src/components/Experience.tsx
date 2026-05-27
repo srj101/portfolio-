@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LampContainer } from "@/components/ui/lamp";
@@ -105,17 +106,16 @@ const experiences = [
 ];
 
 export default function Experience() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const timeline = timelineRef.current;
-    const progress = progressRef.current;
-    if (!section || !timeline || !progress) return;
+  useGSAP(
+    () => {
+      const timeline = timelineRef.current;
+      const progress = progressRef.current;
+      if (!timeline || !progress) return;
 
-    const ctx = gsap.context(() => {
       // Animate the progress line
       gsap.to(progress, {
         height: "100%",
@@ -134,14 +134,10 @@ export default function Experience() {
         const isEven = index % 2 === 0;
 
         // Card slides in from left or right
-        gsap.fromTo(
-          item.querySelector(".timeline-card"),
-          {
-            opacity: 0,
-            x: isEven ? -80 : 80,
-            scale: 0.9,
-          },
-          {
+        const card = item.querySelector(".timeline-card");
+        if (card) {
+          gsap.set(card, { opacity: 0, x: isEven ? -80 : 80, scale: 0.9 });
+          gsap.to(card, {
             opacity: 1,
             x: 0,
             scale: 1,
@@ -152,17 +148,14 @@ export default function Experience() {
               start: "top 85%",
               toggleActions: "play none none none",
             },
-          }
-        );
+          });
+        }
 
         // Dot pulses and scales in
-        gsap.fromTo(
-          item.querySelector(".timeline-dot"),
-          {
-            scale: 0,
-            opacity: 0,
-          },
-          {
+        const dot = item.querySelector(".timeline-dot");
+        if (dot) {
+          gsap.set(dot, { scale: 0, opacity: 0 });
+          gsap.to(dot, {
             scale: 1,
             opacity: 1,
             duration: 0.5,
@@ -172,40 +165,36 @@ export default function Experience() {
               start: "top 85%",
               toggleActions: "play none none none",
             },
-          }
-        );
+          });
+        }
 
         // Highlight bullets stagger
         const bullets = item.querySelectorAll(".timeline-bullet");
-        gsap.fromTo(
-          bullets,
-          { opacity: 0, x: isEven ? -20 : 20 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.4,
-            stagger: 0.08,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 80%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+        gsap.set(bullets, { opacity: 0, x: isEven ? -20 : 20 });
+        gsap.to(bullets, {
+          opacity: 1,
+          x: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: item,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        });
       });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <section id="experience" ref={sectionRef} className="relative w-full">
+    <section ref={sectionRef} id="experience" className="relative w-full">
       <LampContainer>
         <p className="text-xs font-medium uppercase tracking-widest text-blue-400 sm:text-sm">
           Career Path
         </p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+        <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
           Experience
         </h2>
       </LampContainer>
@@ -257,7 +246,7 @@ export default function Experience() {
                     isEven ? "sm:mr-auto sm:pr-8" : "sm:ml-auto sm:pl-8"
                   }`}
                 >
-                  <div className="group rounded-xl border border-neutral-800 bg-neutral-950 p-5 transition-all hover:border-neutral-700 hover:shadow-lg"
+                  <div className="group rounded-xl border border-neutral-800 bg-neutral-950 p-5 transition-all hover:border-neutral-700 hover:shadow-lg hover:-translate-y-0.5"
                     style={{
                       boxShadow: `0 0 0 0 ${exp.color}00`,
                     }}

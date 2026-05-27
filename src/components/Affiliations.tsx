@@ -1,6 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import {
   IconHeart,
@@ -8,6 +11,8 @@ import {
   IconCpu,
   IconBrandOpenSource,
 } from "@tabler/icons-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const affiliations = [
   {
@@ -49,15 +54,42 @@ const affiliations = [
 ];
 
 export default function Affiliations() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
+
+      const cards = sectionRef.current.querySelectorAll(".affiliation-card");
+      cards.forEach((card, index) => {
+        gsap.set(card, { opacity: 0, y: 40, rotateX: 10 });
+        gsap.to(card, {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 0.7,
+          delay: index * 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section id="affiliations" className="relative w-full py-20">
+    <section ref={sectionRef} id="affiliations" className="relative w-full py-20">
       <TracingBeam className="px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center scroll-fade-up">
             <p className="text-xs font-medium uppercase tracking-widest text-blue-400 sm:text-sm">
               Community
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Affiliations
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-neutral-400">
@@ -65,11 +97,12 @@ export default function Affiliations() {
             </p>
           </div>
 
-          <div className="mx-auto max-w-3xl space-y-6 scroll-stagger">
+          <div className="mx-auto max-w-3xl space-y-6">
             {affiliations.map((item, index) => (
               <div
                 key={index}
-                className="group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 p-6 transition-all hover:border-neutral-700"
+                className="affiliation-card group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 p-6 transition-all hover:border-neutral-700 hover:-translate-y-0.5"
+                style={{ perspective: "800px" }}
               >
                 <div
                   className="absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity group-hover:opacity-20"
@@ -78,7 +111,7 @@ export default function Affiliations() {
 
                 <div className="relative z-10 flex items-start gap-4">
                   <div
-                    className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl"
+                    className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
                     style={{ background: `${item.color}15` }}
                   >
                     {item.icon}

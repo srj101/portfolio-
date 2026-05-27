@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import {
   IconBrandNextjs,
   IconBrandReact,
-  IconBrandPython,
-  IconBrandTypescript,
-  IconBrandDocker,
   IconBrandMongodb,
   IconBrain,
   IconChartBar,
@@ -116,68 +114,59 @@ const projects = [
 ];
 
 export default function Projects() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      // Animate each project card
-      const cards = section.querySelectorAll(".project-card");
+      const cards = sectionRef.current.querySelectorAll(".project-card");
       cards.forEach((card, index) => {
         const isEven = index % 2 === 0;
 
-        gsap.fromTo(
-          card,
-          {
-            opacity: 0,
-            y: 60,
-            x: isEven ? -40 : 40,
-            scale: 0.95,
+        gsap.set(card, {
+          opacity: 0,
+          y: 60,
+          x: isEven ? -40 : 40,
+          scale: 0.95,
+        });
+        gsap.to(card, {
+          opacity: 1,
+          y: 0,
+          x: 0,
+          scale: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 85%",
+            toggleActions: "play none none none",
           },
-          {
-            opacity: 1,
-            y: 0,
-            x: 0,
-            scale: 1,
-            duration: 0.8,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+        });
 
         // Tag animations
         const tags = card.querySelectorAll(".project-tag");
-        gsap.fromTo(
-          tags,
-          { opacity: 0, scale: 0.8, y: 10 },
-          {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.4,
-            stagger: 0.05,
-            ease: "back.out(2)",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 80%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+        gsap.set(tags, { opacity: 0, scale: 0.8, y: 10 });
+        gsap.to(tags, {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.4,
+          stagger: 0.05,
+          ease: "back.out(2)",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        });
       });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <section id="projects" ref={sectionRef} className="relative w-full py-20">
+    <section ref={sectionRef} id="projects" className="relative w-full py-20">
       <TracingBeam className="px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 text-center scroll-fade-up">
@@ -187,7 +176,7 @@ export default function Projects() {
                 Portfolio
               </span>
             </div>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Featured Projects
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-neutral-400">

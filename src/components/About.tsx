@@ -1,6 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import {
@@ -14,11 +17,13 @@ import {
   IconTrophy,
 } from "@tabler/icons-react";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const stats = [
-  { label: "Years Experience", value: "4+", color: "#3b82f6" },
-  { label: "Projects Delivered", value: "50+", color: "#8b5cf6" },
-  { label: "Happy Clients", value: "30+", color: "#ec4899" },
-  { label: "GitHub Repos", value: "158", color: "#06b6d4" },
+  { label: "Years Experience", value: 4, suffix: "+", color: "#3b82f6" },
+  { label: "Projects Delivered", value: 50, suffix: "+", color: "#8b5cf6" },
+  { label: "Happy Clients", value: 30, suffix: "+", color: "#ec4899" },
+  { label: "GitHub Repos", value: 158, suffix: "", color: "#06b6d4" },
 ];
 
 const items = [
@@ -72,9 +77,110 @@ const items = [
   },
 ];
 
-export default function About() {
+function StatCounter({
+  value,
+  suffix,
+  color,
+  label,
+}: {
+  value: number;
+  suffix: string;
+  color: string;
+  label: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      if (!ref.current || !numRef.current) return;
+
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: value,
+        duration: 2,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top 85%",
+          toggleActions: "play none none none",
+        },
+        onUpdate: () => {
+          if (numRef.current) {
+            numRef.current.textContent = Math.round(obj.val) + suffix;
+          }
+        },
+      });
+    },
+    { scope: ref }
+  );
+
   return (
-    <section id="about" className="relative w-full py-20">
+    <div
+      ref={ref}
+      className="group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 p-4 text-center transition-all hover:border-neutral-700"
+    >
+      <div
+        className="absolute inset-0 opacity-0 blur-2xl transition-opacity group-hover:opacity-20"
+        style={{ background: color }}
+      />
+      <div className="relative z-10">
+        <p className="text-3xl font-bold" style={{ color }}>
+          <span ref={numRef}>0{suffix}</span>
+        </p>
+        <p className="mt-1 text-xs text-neutral-500">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+export default function About() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
+
+      // Bento grid items stagger with scale
+      const bentoItems = sectionRef.current.querySelectorAll(".bento-grid-item");
+      gsap.set(bentoItems, { opacity: 0, y: 40, scale: 0.95 });
+      gsap.to(bentoItems, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.6,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current.querySelector(".bento-grid-container"),
+          start: "top 85%",
+          toggleActions: "play none none none",
+        },
+      });
+
+      // Bio card entrance
+      const bioCard = sectionRef.current.querySelector(".bio-card");
+      if (bioCard) {
+        gsap.set(bioCard, { opacity: 0, y: 60, rotateX: 8 });
+        gsap.to(bioCard, {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: bioCard,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        });
+      }
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section ref={sectionRef} id="about" className="relative w-full py-20">
       <TracingBeam className="px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           {/* Header */}
@@ -82,13 +188,13 @@ export default function About() {
             <p className="text-xs font-medium uppercase tracking-widest text-blue-400 sm:text-sm">
               What I Do
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <h2 className="text-reveal mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               About Me
             </h2>
           </div>
 
           {/* Bio card with glow */}
-          <div className="relative mx-auto mb-12 max-w-3xl scroll-fade-up">
+          <div className="bio-card relative mx-auto mb-12 max-w-3xl">
             <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 p-8">
               {/* Background glow */}
               <div className="absolute -left-20 -top-20 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
@@ -100,9 +206,7 @@ export default function About() {
                     <IconRocket className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-white">
-                      Salim Reza Joy
-                    </h3>
+                    <h3 className="text-xl font-bold text-white">Salim Reza Joy</h3>
                     <p className="text-sm text-blue-400">
                       Senior Software Engineer &amp; Instructor
                     </p>
@@ -132,41 +236,26 @@ export default function About() {
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="mx-auto mb-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4 scroll-stagger">
+          {/* Stats with counter animation */}
+          <div className="mx-auto mb-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
             {stats.map((stat, index) => (
-              <div
+              <StatCounter
                 key={index}
-                className="group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 p-4 text-center transition-all hover:border-neutral-700"
-              >
-                <div
-                  className="absolute inset-0 opacity-0 blur-2xl transition-opacity group-hover:opacity-20"
-                  style={{ background: stat.color }}
-                />
-                <div className="relative z-10">
-                  <p
-                    className="text-3xl font-bold"
-                    style={{ color: stat.color }}
-                  >
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-xs text-neutral-500">
-                    {stat.label}
-                  </p>
-                </div>
-              </div>
+                value={stat.value}
+                suffix={stat.suffix}
+                color={stat.color}
+                label={stat.label}
+              />
             ))}
           </div>
 
           {/* Skills bento grid */}
-          <div className="scroll-fade-up">
+          <div className="bento-grid-container scroll-fade-up">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-500/20">
                 <IconTrophy className="h-4 w-4 text-yellow-400" />
               </div>
-              <h3 className="text-lg font-bold text-white">
-                Core Expertise
-              </h3>
+              <h3 className="text-lg font-bold text-white">Core Expertise</h3>
             </div>
 
             <BentoGrid className="mx-auto max-w-5xl">

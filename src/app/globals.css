@@ -129,40 +129,6 @@
   }
 }
 
-/* Skill badge scroll animations */
-@keyframes scroll-right {
-  0% {
-    transform: translateX(-50%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-@keyframes scroll-left {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-scroll-right {
-  animation: scroll-right 30s linear infinite;
-  width: max-content;
-}
-
-.animate-scroll-left {
-  animation: scroll-left 30s linear infinite;
-  width: max-content;
-}
-
-.animate-scroll-right:hover,
-.animate-scroll-left:hover {
-  animation-play-state: paused;
-}
-
 /* Floating particle animation */
 @keyframes float-particle {
   0%, 100% {
@@ -189,4 +155,10 @@
   50% {
     box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
   }
+}
+
+/* Text reveal animation — initial state, GSAP animates clip-path */
+.text-reveal {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
 }
