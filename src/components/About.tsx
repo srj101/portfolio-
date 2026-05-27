@@ -20,17 +20,17 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 const stats = [
-  { label: "Years Experience", value: 4, suffix: "+", color: "#3b82f6" },
-  { label: "Projects Delivered", value: 50, suffix: "+", color: "#8b5cf6" },
-  { label: "Happy Clients", value: 30, suffix: "+", color: "#ec4899" },
-  { label: "GitHub Repos", value: 158, suffix: "", color: "#06b6d4" },
+  { label: "Years Experience", value: 10, suffix: "+", color: "#3b82f6" },
+  { label: "Projects Delivered", value: 500, suffix: "+", color: "#8b5cf6" },
+  { label: "Happy Clients", value: 300, suffix: "+", color: "#ec4899" },
+  { label: "GitHub Repos", value: 200, suffix: "+", color: "#06b6d4" },
 ];
 
 const items = [
   {
     title: "Full-Stack Development",
     description:
-      "Building end-to-end web applications with React, Next.js, Node.js, Django, and modern databases. 50+ projects delivered across freelance and enterprise.",
+      "Building end-to-end web applications with React, Next.js, Node.js, Django, and modern databases. 500+ projects delivered across freelance and enterprise.",
     icon: <IconCode className="h-6 w-6 text-blue-400" />,
     className: "md:col-span-2",
     headerColor: "#3b82f6",
@@ -215,7 +215,7 @@ export default function About() {
 
                 <p className="mt-6 text-neutral-400 leading-relaxed">
                   A results-driven Senior Software Engineer with{" "}
-                  <span className="text-white">4+ years</span> of experience
+                  <span className="text-white">10+ years</span> of experience
                   architecting and delivering scalable web applications,
                   enterprise SaaS platforms, and intelligent systems. Currently
                   engineering full-stack solutions at{" "}

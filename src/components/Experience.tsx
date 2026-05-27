@@ -73,7 +73,7 @@ const experiences = [
       "Built dynamic interfaces using React and Next.js",
       "Integrated various APIs for enhanced functionality",
       "Maintained 5-star rating across platforms",
-      "Successfully completed 50+ projects",
+      "Successfully completed 500+ projects",
     ],
     color: "#10b981",
   },

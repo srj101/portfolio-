@@ -33,8 +33,8 @@ const achievements = [
   },
   {
     icon: <IconGitBranch className="h-6 w-6 text-green-400" />,
-    title: "158 GitHub Repositories",
-    description: "Published 158 repositories on GitHub covering various technologies and projects.",
+    title: "200+ GitHub Repositories",
+    description: "Published 200+ repositories on GitHub covering various technologies and projects.",
     color: "#22c55e",
   },
   {
